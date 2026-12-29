@@ -1,65 +1,236 @@
-# Native Linux Terminal Emulator
+# Native Linux Terminal
 
-A native Linux terminal emulator built with **Tauri 2**, **Rust (`portable-pty`)**, **React**, **TypeScript**, and **xterm.js**, following the `terminal.fig` design language (purple sidebar, black terminal workspace, green terminal text, compact user profile, rounded controls, and bottom settings).
+A modern, native Linux terminal emulator built with **Tauri 2, Rust, React, TypeScript, and xterm.js**.
 
-## Architecture
+Native Linux Terminal provides a clean desktop interface for working with real Linux shells, managing multiple terminal sessions, and customizing the terminal workspace.
 
-```
-xterm.js (Frontend) ──▶ Tauri IPC ──▶ Rust SessionManager ──▶ portable-pty ──▶ Real Linux Shell (/bin/bash, zsh, fish, etc.)
-```
+The project focuses on combining the functionality of a traditional Linux terminal with the convenience of a modern graphical application.
 
-Every command executes directly inside a genuine Linux pseudoterminal (PTY) running your installed Linux shell as an interactive login shell.
+## Screenshots
+
+### Main Terminal
+
+![Native Linux Terminal - Main Interface](screenshots/main-terminal.png)
+
+### Split Terminal
+
+![Native Linux Terminal - Split Panes](screenshots/split-terminal.png)
+
+### Appearance Settings
+
+![Native Linux Terminal - Appearance Settings](screenshots/appearance-settings.png)
 
 ## Features
 
-- **Real Linux PTY**: Full support for `bash`, `zsh`, `fish`, `sh`, pipes, redirection, job control, `Ctrl+C`, `Ctrl+D`, `Ctrl+Z`, `sudo`, `nano`, `vim`, `top`, `htop`, ANSI colors, and Unicode.
-- **Session Management**: Multiple independent tabs and horizontal/vertical split panes, each with its own shell process, PTY, working directory, and environment.
-- **Live Working Directory**: Status bar tracks the active shell's live working directory via `/proc/<pid>/cwd`.
-- **Keyboard Shortcuts**:
-  - `Ctrl+Shift+T` / `Ctrl+Shift+N`: New terminal tab
-  - `Ctrl+Shift+W`: Close active tab
-  - `Ctrl+PageUp` / `Ctrl+PageDown`: Previous / Next tab
-  - `Ctrl+Shift+C` / `Ctrl+Shift+V`: Copy / Paste
-  - `Ctrl+Shift+F`: Find in terminal
-  - `Ctrl+Shift++` / `Ctrl+-` / `Ctrl+0`: Zoom in / out / reset font size
-- **Persistent Preferences**: Appearance, color schemes (Green on Black, Classic, Dark, Light, Custom), default shell (`/etc/shells`), scrollback, cursor style, and interface toggles saved to `~/.config/native-linux-terminal/preferences.json`.
+### Terminal Functionality
+- **Real Linux shell execution:** Runs actual interactive shell processes through pseudo-terminals (PTY), not simulated commands.
+- **Multiple terminal sessions:** Create and manage independent shell sessions.
+- **Split terminal panes:** Work with multiple sessions using horizontal and vertical layouts.
+- **Shell detection:** Detects available system shells and supports shell selection.
+- **Working directory tracking:** Tracks the active shell's working directory.
+- **Terminal interaction:** Supports interactive commands, input, output, and terminal resizing.
 
-## Development
+### Session Management
+- Create and close terminal sessions.
+- Switch between independent sessions.
+- Rename sessions.
+- Manage sessions through a dedicated sidebar.
+- Maintain independent shell processes.
 
-### Prerequisites (Ubuntu / Debian)
+### Customization
+- Customizable terminal appearance.
+- Eight sidebar themes: Purple, Violet, Indigo, Emerald, Cyan, Amber, Rose, and Slate.
+- Independent terminal and sidebar appearance settings.
+- Persistent application preferences.
+- Clean sidebar-driven interface.
+
+### Terminal Enhancements
+- Terminal search.
+- Clickable web links.
+- Unicode support.
+- Automatic terminal resizing.
+- ANSI color support.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Tauri 2 | Native desktop application framework |
+| Rust | Backend and process management |
+| React | User interface |
+| TypeScript | Frontend development |
+| xterm.js | Terminal rendering and interaction |
+| portable-pty | Pseudo-terminal and shell management |
+| Vite | Frontend development and build tooling |
+
+## Architecture
+
+Native Linux Terminal separates the graphical interface from the actual shell execution.
+
+- **Frontend:** React and TypeScript manage the application interface, settings, session navigation, and terminal panes.
+- **Terminal rendering:** xterm.js displays terminal output and handles terminal interaction.
+- **Backend:** Rust manages terminal sessions, shell processes, and application preferences.
+- **PTY management:** portable-pty provides communication between the application and real Linux shell processes.
+- **Session handling:** Each terminal session maintains its own shell process and working directory.
+
+Commands are executed by the operating system's shell rather than an application-specific command simulator.
+
+## Requirements
+
+The application currently targets Linux.
+
+For development, you need:
+
+- A supported Linux distribution.
+- Node.js and npm.
+- Rust toolchain.
+- Tauri 2 Linux development dependencies.
+
+Windows and macOS are not currently supported targets.
+
+## Installation
+
+Download the Debian package from the project's GitHub Releases page when a release is published.
+
+Install the downloaded package:
+
 ```bash
-sudo apt update
-sudo apt install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+sudo apt install ./Terminal_0.1.0_amd64.deb
 ```
 
-### Run in Development Mode
+Replace the filename if the downloaded package has a different version.
+
+Launch the application from your desktop application menu or run:
+
+```bash
+native-linux-terminal
+```
+
+## Building From Source
+
+Clone the repository:
+
+```bash
+git clone https://github.com/YOUR_GITHUB_USERNAME/native-linux-terminal.git
+```
+
+Enter the project directory:
+
+```bash
+cd native-linux-terminal
+```
+
+Install dependencies:
+
 ```bash
 npm install
+```
+
+Run the application in development mode:
+
+```bash
 npm run tauri dev
 ```
 
-### Run Backend Tests
+### Production Build
+
+Build the frontend:
+
 ```bash
-cd src-tauri
-cargo test
+npm run build
 ```
 
-## Production Build & `.deb` Package
+Build the native Linux application:
 
 ```bash
 npm run tauri build
 ```
 
-The `.deb` package is generated at:
-`src-tauri/target/release/bundle/deb/Terminal_0.1.0_amd64.deb`
+The Debian package is generated in:
 
-### Install `.deb` Package
-```bash
-sudo dpkg -i src-tauri/target/release/bundle/deb/Terminal_0.1.0_amd64.deb
+```text
+src-tauri/target/release/bundle/deb/
 ```
 
-### Uninstall
+## Testing
+
+The following automated tests have been reported as passing during development:
+
+### Rust Tests
+
+- `test_linux_system_detection`
+- `test_preferences_roundtrip`
+- `test_real_bash_pty_commands_and_cleanup`
+
+The real Bash PTY test covers shell interaction and process lifecycle behavior.
+
+### Frontend Build
+
+The production frontend build has also been reported as successful using:
+
 ```bash
-sudo apt remove native-linux-terminal
+npm run build
 ```
-# native-linux-terminal
+
+Interactive GUI verification and broader compatibility testing are still required before considering the application stable.
+
+## Project Structure
+
+The project is organized around a Tauri backend and React frontend.
+
+```text
+native-linux-terminal/
+├── src/
+│   ├── components/
+│   ├── ...
+├── src-tauri/
+│   ├── src/
+│   ├── Cargo.toml
+│   └── ...
+├── screenshots/
+│   ├── main-terminal.png
+│   ├── split-terminal.png
+│   └── appearance-settings.png
+├── package.json
+├── package-lock.json
+├── README.md
+├── LICENSE
+├── CONTRIBUTING.md
+├── SECURITY.md
+└── CHANGELOG.md
+```
+
+Some filenames and directories may differ depending on the implementation.
+
+## Known Limitations
+
+- Linux is the current supported platform.
+- Compatibility across different Linux distributions and desktop environments requires further testing.
+- Shell compatibility and behavior may vary depending on the installed shell and system configuration.
+- The project is still in early development and may contain bugs or incomplete functionality.
+
+## Contributing
+
+Contributions, bug reports, feature suggestions, and documentation improvements are welcome.
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
+
+## Security
+
+Native Linux Terminal executes commands through real shell processes using the permissions of the application user.
+
+It is not a security sandbox. Commands entered into the terminal can access resources available to that user.
+
+For vulnerability reporting, please see [SECURITY.md](SECURITY.md).
+
+## License
+
+Native Linux Terminal is licensed under the **MIT License**.
+
+See the [LICENSE](LICENSE) file for the complete license text.
+
+## Project Status
+
+Native Linux Terminal is an independent open-source development project focused on providing a modern native terminal experience for Linux.
+
+The project is under active development. Feedback, testing, and contributions are appreciated.
