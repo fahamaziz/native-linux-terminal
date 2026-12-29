@@ -111,7 +111,7 @@ native-linux-terminal
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/native-linux-terminal.git
+git clone https://github.com/fahamaziz/native-linux-terminal.git
 ```
 
 Enter the project directory:
